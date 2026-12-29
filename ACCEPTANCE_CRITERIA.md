@@ -4,7 +4,7 @@
 **Scope:** Complete v1 defined in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).  
 **Business decisions and completion labels:** [README.md](README.md).
 
-These criteria are requirements, not claims that a website has been built or evaluated.
+These criteria apply to the full production-intended v1, not the separately authorized browser-local sample in `demo`. They are requirements, not claims that the sample satisfies them. See `demo\README.md` for the sample's scope, native checks, and limitations.
 
 ## 1. Evidence rules
 
@@ -20,7 +20,7 @@ If a browser or external service is unavailable, report the affected checks as b
 
 | ID | Requirement |
 |---|---|
-| F01 | Application files exist only in the approved separate website project; the original Java repository remains untouched except for these planning documents. |
+| F01 | Production application files exist only in the approved separate website project. The owner-authorized local sample is confined to `website-blueprint\demo`; the original Java API remains untouched. |
 | F02 | A fresh checkout can install locked dependencies, apply migrations, seed a non-production database, and start using the documented commands. |
 | F03 | Lint, strict type-check, unit tests, database-integration tests, browser tests, and production build have actual results. No production completion claim with a failing required command. |
 | F04 | Missing or invalid production configuration fails explicitly. Deployment environment is distinct from `NODE_ENV`: optimized staging builds use sandbox services, staging rejects live payment credentials, and live production rejects demo/sandbox payment configuration. |
@@ -142,4 +142,3 @@ Post-launch, collect privacy-appropriate real-user metrics where approved. Targe
 **Production launch** additionally requires owner-approved real content/services, all production launch gates, and explicit deployment authorization. Post-launch field metrics remain reported as unmeasured until sufficient real-user evidence exists.
 
 The final evidence report must list remaining failures/blockers and the honest completion label from [README.md](README.md). A successful build, attractive homepage, or mocked checkout alone is not completion.
-
