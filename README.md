@@ -1,9 +1,20 @@
-# rubaab_By_T
-
 # Custom Online Store - Generation Blueprint
 
 **Prepared:** 2026-12-28  
-**Status:** Planning documents only. No website has been generated.
+**Status:** Blueprint plus a runnable local demo. The production website has not been generated.
+
+## Run the sample
+
+The owner authorized a self-contained, dependency-free demo inside this directory. See `demo\README.md` for the implementation scope and detailed instructions.
+
+```powershell
+Set-Location .\website-blueprint\demo
+npm start
+```
+
+Open **http://127.0.0.1:4173**. Node.js 20+ is required; no package installation or external account is needed. The demo includes an illustrated storefront, catalogue/product pages, persistent browser-local bag, simulated checkout, and an unauthenticated local admin preview. No real payments or messages are sent.
+
+The package registry was unavailable, so the owner approved native HTML/CSS/JavaScript for this sample. The Next.js production blueprint below is unchanged.
 
 This package describes a complete, custom-coded online store inspired by the presentation of [AK by Amna Khan](https://www.akbyamnakhan.com/). It is intended for a business owner who wants to operate the store without editing code.
 
@@ -21,11 +32,11 @@ Read this file first, then the implementation plan and acceptance criteria. The 
 
 ## Important repository boundary
 
-These documents are currently stored in `mp-ffp-seller-api` for planning only. That Java API is unrelated to the website.
+These documents are stored in `mp-ffp-seller-api`. That Java API is unrelated to the website.
 
-**Do not generate the website inside this repository or one of its subdirectories.** Do not change its Maven modules, application code, existing agents, API contracts, or database schemas.
+**Authorized demo exception:** the owner explicitly requested the local sample under `website-blueprint\demo`. Keep all demo files there. This does not authorize changes to Maven modules, Java application code, existing API agents, API contracts, or database schemas.
 
-For implementation, the owner must select a separate folder or repository. Copy the entire `website-blueprint` directory into that new project's root. Keep that directory name so the agent's instructions resolve correctly.
+For the full production implementation, the owner must select a separate folder or repository unless they explicitly approve a different destination. Copy the entire `website-blueprint` directory into that new project's root. Keep that directory name so the agent's instructions resolve correctly.
 
 ## Business inputs
 
@@ -35,7 +46,8 @@ Complete this table in the copied package before the relevant implementation gat
 |---|---|---|
 | Business type | Online store selling physical products | Decided |
 | Build approach | Custom code with hosted payment checkout | Decided |
-| Brand name, logo, colours, tone, support contact | Not supplied | Final branding and public release |
+| Brand name | Dastoor by TK; Dastoor is the primary wordmark, by TK the secondary signature | Decided |
+| Logo artwork, final tone, support contact | Text wordmark and reference-inspired palette implemented in the demo; remaining business content not supplied | Final branding and public release |
 | Product categories, descriptions, sizes/options, prices, stock, photographs | Not supplied | Real catalogue and public release |
 | Business registration/operating country and legal entity | Not supplied | Payment-provider selection |
 | Store currency and selling countries | Not supplied | Real pricing, shipping, and checkout |
@@ -51,7 +63,7 @@ Use the technical defaults in the implementation plan unless the owner changes t
 
 ## Safe local defaults
 
-The agent may use `Studio Store` as a clearly labelled temporary brand and create 12 synthetic products with original placeholder graphics. Include multiple variants, a sold-out variant, a related accessory, and several collections.
+Use the owner-supplied name **Dastoor by TK**, with **Dastoor** dominant and **by TK** secondary. Keep the demo clearly labelled and create 12 synthetic products with original placeholder graphics. Include multiple variants, a sold-out variant, a related accessory, and several collections.
 
 Use `USD` only as an explicitly labelled demonstration currency until the owner supplies the real currency. This is not a recommendation about the business's market or payment eligibility.
 
@@ -106,4 +118,3 @@ remain incomplete. Do not stage, commit, or push unless I explicitly ask.
 | Production launch | Owner-approved content and live integrations are configured, deployment is explicitly approved, and launch gates pass. |
 
 A prototype is useful progress, but it is not a complete commerce system. The implementation goal is **sandbox-complete v1**, followed by an explicitly approved production launch. Provider onboarding, merchant eligibility, domain ownership, legal decisions, and account access require the owner's participation.
-
