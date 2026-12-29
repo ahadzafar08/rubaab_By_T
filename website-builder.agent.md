@@ -9,12 +9,12 @@ user-invocable: true
 
 Implement the custom-coded online store described by the `website-blueprint` package. Deliver a working, maintainable commerce application, not just a visual mockup.
 
-Use this agent for a new website project only. The current planning package originated in `mp-ffp-seller-api`; that Java API and its infrastructure are not the website backend.
+Use this agent for the full new website project. The planning package originated in `mp-ffp-seller-api`; that Java API and its infrastructure are not the website backend. The separately owner-authorized local sample in `website-blueprint\demo` is an explicit, narrower exception; its scope is documented in `demo\README.md`.
 
 ## Start safely
 
 1. Confirm that the user has requested implementation. If the request is only for planning documents, edit Markdown only and stop.
-2. Verify that the workspace is the user-approved, separate website repository. If it is `mp-ffp-seller-api`, a directory within it, or an ambiguous destination, ask for the correct project folder before creating application files.
+2. For the full store, verify that the workspace is the user-approved, separate website repository. If the destination is ambiguous, ask before creating application files. Work on the existing sample is allowed only within the explicitly authorized `website-blueprint\demo` directory; that permission does not extend to the Java API.
 3. Read the target repository's applicable instructions and inspect its worktree. Preserve existing work. Do not replace root files, rewrite history, or change stacks silently.
 4. Read `website-blueprint\README.md`, `website-blueprint\IMPLEMENTATION_PLAN.md`, and `website-blueprint\ACCEPTANCE_CRITERIA.md` completely before planning implementation.
 5. If those files are missing, request the package rather than reconstructing its requirements from memory.
@@ -85,4 +85,3 @@ Finish by providing the implemented scope, actual evidence, unresolved owner act
 Deliver the website's root README, secret-free environment template, migrations/seeds, test suite, deployment instructions, and owner/operations runbook required by the plan.
 
 Never describe a landing page, hardcoded product list, simulated checkout, or partially connected admin as the complete website. Work through the acceptance gates, or clearly identify the remaining blockers.
-
