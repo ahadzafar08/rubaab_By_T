@@ -7,7 +7,7 @@
 
 Build a production-capable, single-business online store with an expressive, image-led storefront, a database-backed catalogue, an owner-operated admin dashboard, and hosted payment checkout.
 
-This document is a specification for future implementation in a separate website repository. It does not authorize application changes in the Java API repository that currently contains it.
+This document specifies the full future implementation in a separate website repository. The owner separately authorized the dependency-free sample in `website-blueprint\demo`; see `demo\README.md` for its narrower scope. That local sample is not the production implementation and does not authorize changes to the Java API.
 
 ### Complete v1
 
@@ -89,9 +89,9 @@ Database clients, secret configuration, and provider SDKs must remain server-onl
 
 ### Design system
 
-Use an original editorial direction: warm neutral surfaces, dark readable text, a restrained accent colour, large serif headings, and a clean sans-serif body font. Suggested temporary tokens are background `#FBF8F2`, text `#211B1A`, and accent `#74283D`; the owner can replace them before launch.
+Use the reference-inspired palette selected for the demo: white `#ffffff`, near-black text `#161413`, warm-grey surfaces `#f5f3ef`, burgundy accents `#7a1c2e`, supporting text `#5f5a56`, and warm-neutral staging `#f1ece6`. Keep original product photography/illustration colours separate from these shared UI tokens. The owner can rebrand before launch.
 
-Use an 8-pixel spacing scale, consistent image ratios, generous whitespace, and rounded primary actions. Select openly licensed fonts from their official sources and record their licences. Do not copy font files from the reference site.
+Use Viaoda Libre for display headings and product names, and Instrument Sans for body text and UI. Follow the enlarged demo hierarchy: 17px-equivalent body copy, small UI text no smaller than 12px-equivalent, and responsive display headings rather than shrinking mobile labels. Use an 8-pixel spacing scale, consistent image ratios, generous whitespace, and rounded primary actions. Self-host the openly licensed fonts with their licences; do not copy font files from the reference site.
 
 Support widths from 320 pixels upward. Design reference views are 390-pixel mobile, 768-pixel tablet, and 1440-pixel desktop. Product grids should move from two to three to four columns when space permits; use one column if necessary at high zoom or unusually narrow layouts.
 
@@ -304,4 +304,3 @@ Its root README must explain local setup, actual scripts, required services, adm
 Provide a route inventory and an acceptance report tied to [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md), identifying actual pass/fail/blocked results and supporting evidence.
 
 The final handoff must distinguish what is implemented, what was executed successfully, what needs owner action, and whether the current state is a prototype, functional local store, sandbox-complete store, or approved production launch.
-
