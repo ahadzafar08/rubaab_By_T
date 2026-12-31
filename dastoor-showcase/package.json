@@ -1,0 +1,17 @@
+{
+  "name": "dastoor-by-tk-local-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free, local-only fashion storefront demonstration.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "admin:setup": "node backend/admin.mjs",
+    "test": "node --test",
+    "check": "node scripts/check.mjs"
+  }
+}
