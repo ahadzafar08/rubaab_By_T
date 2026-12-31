@@ -124,7 +124,9 @@ function home(state, ui) {
         { product: products[2], id: "dresses", title: "Easy dresses", description: "A little room for a beautiful day.", color: "var(--accent-wash)" },
         { product: products[9], id: "scarves", title: "Softer layers", description: "The finishing touch that feels like you.", color: "var(--mist)" },
     ];
-    return `<section class="hero shell"><div class="hero-copy"><span class="eyebrow">The everyday edit / No. 01</span><h1>Simple pieces.<br><em>Beautiful days.</em></h1><p>Easy silhouettes. Thoughtful details. Pieces that feel a little more like you.</p><div class="hero-actions">${arrowLink("/collections", "Discover the collection", "button")}${link("/about", "A little about us", "text-link")}</div><div class="hero-footnote">${icon("leaf")} An imagined collection. A real little possibility.</div></div>
+    return `<section class="hero shell"><div class="hero-copy">
+<!--<span class="eyebrow">The everyday edit / No. 01</span>-->
+<h1>Simple pieces.<br><em>Beautiful days.</em></h1><p>Easy silhouettes. Thoughtful details. Pieces that feel a little more like you.</p><div class="hero-actions">${arrowLink("/collections", "Discover the collection", "button")}${link("/about", "A little about us", "text-link")}</div><div class="hero-footnote">${icon("leaf")} An imagined collection. A real little possibility.</div></div>
     <div id="hero-stage" class="hero-stage" data-motion-surface="hero" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured looks" aria-describedby="hero-help">${heroStage(state, ui.heroIndex)}</div></section>
     <section class="promise-strip" aria-label="Demo store information"><div class="shell promise-grid">
       <div class="promise">${icon("leaf")} Original illustrated collection</div><div class="promise">${icon("box")} Free demo shipping over $150</div><div class="promise">${icon("heart")} Your new everyday favourites</div><div class="promise">${icon("lock")} A preview. No real payments.</div>

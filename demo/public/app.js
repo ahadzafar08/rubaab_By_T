@@ -18,6 +18,20 @@ let pointerSample = null;
 let hoverTarget = null;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+// Automatic hero carousel
+const HERO_ROTATION_INTERVAL = 2000;
+
+const HERO_BACKGROUNDS = [
+  "#E9E4D5", // Champagne
+  "#DDE5D5", // Sage green
+  "#F1DDDA", // Dusty rose
+  "#E6D8C3"  // Warm sand
+];
+
+let heroRotationTimer = null;
+let heroRotationPaused = false;
+
 const motionProperties = ["--pointer-x", "--pointer-y", "--tilt-x", "--tilt-y", "--shift-x", "--shift-y"];
 
 const store = createApiStore({ onBusy: (busy) => {
@@ -106,6 +120,21 @@ function render({ preserveFocus = false } = {}) {
   warning.innerHTML = store.getWarning() ? `${esc(store.getWarning())} <button class="text-link" data-action="refresh-data">Reconnect / refresh</button>` : "";
   if (dialog.open && ui.dialogKind === "bag") dialog.innerHTML = bagDialog(store.getState());
   restoreFocus(focus);
+
+  // Restart automatic rotation after rendering the homepage
+  restoreFocus(focus);
+
+// Apply the correct background on initial render
+  const hero = document.querySelector(".hero");
+
+  if (hero) {
+    hero.style.setProperty(
+        "--hero-bg",
+        HERO_BACKGROUNDS[ui.heroIndex % HERO_BACKGROUNDS.length]
+    );
+  }
+
+  startHeroRotation();
 }
 
 function notify(message, error = false) {
@@ -200,6 +229,16 @@ function selectHero(index) {
   const looks = heroLooks(store.getState());
   ui.heroIndex = wrapIndex(index, looks.length);
   const selected = looks[ui.heroIndex];
+  // Change hero background when outfit changes
+  const hero = stage.closest(".hero");
+
+  if (hero) {
+    hero.style.setProperty(
+        "--hero-bg",
+        HERO_BACKGROUNDS[ui.heroIndex % HERO_BACKGROUNDS.length]
+    );
+  }
+
   stage.querySelectorAll("[data-hero-model]").forEach((figure) => {
     const slot = carouselSlot(Number(figure.dataset.lookIndex), ui.heroIndex, looks.length);
     figure.dataset.slot = slot;
@@ -223,7 +262,55 @@ function selectHero(index) {
 function changeHero(delta) {
   selectHero(ui.heroIndex + delta);
 }
+// Stop automatic carousel rotation
+function stopHeroRotation() {
+  if (heroRotationTimer !== null) {
+    clearInterval(heroRotationTimer);
+    heroRotationTimer = null;
+  }
+}
 
+// Start automatic carousel rotation
+function startHeroRotation() {
+  stopHeroRotation();
+
+  const stage = document.getElementById("hero-stage");
+
+  if (!stage) return;
+  if (reducedMotion.matches) return;
+  if (document.hidden) return;
+  if (dialog.open) return;
+  if (heroRotationPaused) return;
+
+  heroRotationTimer = setInterval(() => {
+    const currentStage = document.getElementById("hero-stage");
+
+    if (!currentStage || document.hidden || dialog.open) {
+      stopHeroRotation();
+      return;
+    }
+
+    if (heroRotationPaused || reducedMotion.matches) {
+      stopHeroRotation();
+      return;
+    }
+
+    changeHero(1);
+
+  }, HERO_ROTATION_INTERVAL);
+}
+
+// Pause rotation while interacting
+function pauseHeroRotation() {
+  heroRotationPaused = true;
+  stopHeroRotation();
+}
+
+// Resume rotation
+function resumeHeroRotation() {
+  heroRotationPaused = false;
+  startHeroRotation();
+}
 function resetSurface(surface) {
   if (surface) motionProperties.forEach((name) => surface.style.removeProperty(name));
 }
@@ -533,9 +620,67 @@ document.addEventListener("pointercancel", endHeroDrag);
 document.addEventListener("lostpointercapture", (event) => {
   if (swipeStart?.pointerId === event.pointerId) endHeroDrag();
 });
-document.addEventListener("visibilitychange", () => { if (document.hidden) clearMotion(); });
-window.addEventListener("blur", clearMotion);
-reducedMotion.addEventListener("change", clearMotion);
+// Pause when the mouse enters the hero
+document.addEventListener("pointerover", (event) => {
+  if (!(event.target instanceof Element)) return;
+
+  const stage = event.target.closest("#hero-stage");
+
+  if (stage && !stage.contains(event.relatedTarget)) {
+    pauseHeroRotation();
+  }
+});
+
+// Resume when the mouse leaves the hero
+document.addEventListener("pointerout", (event) => {
+  if (!(event.target instanceof Element)) return;
+
+  const stage = event.target.closest("#hero-stage");
+
+  if (stage && !stage.contains(event.relatedTarget)) {
+    resumeHeroRotation();
+  }
+});
+
+// Pause during keyboard interaction
+document.addEventListener("focusin", (event) => {
+  if (event.target instanceof Element &&
+      event.target.closest("#hero-stage")) {
+    pauseHeroRotation();
+  }
+});
+
+// Resume after keyboard focus leaves
+document.addEventListener("focusout", (event) => {
+  if (!(event.target instanceof Element)) return;
+
+  const stage = event.target.closest("#hero-stage");
+
+  if (stage && !stage.contains(event.relatedTarget)) {
+    resumeHeroRotation();
+  }
+});
+
+// Stop when the browser tab is hidden
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearMotion();
+    stopHeroRotation();
+  } else {
+    startHeroRotation();
+  }
+});
+
+window.addEventListener("blur", () => {
+  clearMotion();
+  stopHeroRotation();
+});
+
+reducedMotion.addEventListener("change", () => {
+  clearMotion();
+  startHeroRotation();
+});
+
 finePointer.addEventListener("change", clearMotion);
 dialog.addEventListener("click", (event) => { if (event.target === dialog) closeDialog(); });
 dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeDialog(); });

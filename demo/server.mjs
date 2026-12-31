@@ -38,10 +38,17 @@ const headers = {
     "X-Frame-Options": "DENY",
     "X-Robots-Tag": "noindex, nofollow",
     "Referrer-Policy": "no-referrer",
+
     "Content-Security-Policy": [
-        "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data:", "connect-src 'self'", "font-src 'self'",
-        "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' https://images.unsplash.com data:",
+        "connect-src 'self'",
+        "font-src 'self'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'"
     ].join("; "),
 };
 

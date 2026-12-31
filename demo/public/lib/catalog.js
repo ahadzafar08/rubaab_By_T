@@ -39,7 +39,7 @@ export const PRODUCTS = [
         "#efdfd3",
         "botanical",
         {
-            image: "/images/unsplash1.jpg",
+            image: "https://images.unsplash.com/photo-1693987646050-5ea9c7d40abd?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
             colorName: "Warm terracotta",
             subtitle: "The everyday, a little warmer.",
             bestSeller: true,
@@ -51,7 +51,7 @@ export const PRODUCTS = [
         }
     ),
     make("sage-story", "Sage Story", "sets", 11200, "#65765d", "#d8d4ac", "#e3e7da", "sprig", {
-        image: "/images/unsplash2.jpg",
+        image: "https://images.unsplash.com/photo-1693991026228-8a33949a6870?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
         colorName: "Soft sage",
         subtitle: "A breath of fresh air.",
         bestSeller: true,
@@ -60,7 +60,7 @@ export const PRODUCTS = [
     }),
 
     make("quiet-rose", "Quiet Rose", "dresses", 10400, "#b87d83", "#efd4c3", "#f0e0dd", "flower", {
-        image: "/images/unsplash3.jpg",
+        image: "https://images.unsplash.com/photo-1693989241284-b1bc01263135?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
         colorName: "Dusty rose",
         subtitle: "Softness is a state of mind.",
         bestSeller: true,
@@ -68,31 +68,95 @@ export const PRODUCTS = [
         accessory: "petal-scarf",
     }),
     make("dusk-blue", "Dusk Blue", "sets", 10800, "#536e88", "#d9cbb1", "#dce5eb", "botanical", {
-        colorName: "Evening blue", subtitle: "A little calm to carry with you.", bestSeller: true,
+        image: "https://images.unsplash.com/photo-1693987642928-567ab35319d7?q=80&w=1000&auto=format&fit=crop",
+        colorName: "Dusty blue",
+        subtitle: "Softness is a state of mind.",
+        bestSeller: true,
+        fabric: "Illustrated soft woven cotton",
+        description: "A graceful blue ensemble inspired by quiet evenings. Designed with an easy silhouette, delicate botanical details and a beautifully flowing finish.",
+        stock: stock([5, 8, 6, 4, 2]),
+        accessory: "sandstone-scarf",
     }),
+
     make("evening-muse", "Evening Muse", "dresses", 14500, "#51404f", "#d8ba87", "#e7dde5", "sprig", {
-        colorName: "Mulberry", subtitle: "Stay a little longer.", newArrival: true,
+        image: "https://images.unsplash.com/photo-1669199583173-f6ff8afc52fd?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        colorName: "Mulberry",
+        subtitle: "Stay a little longer.",
+        newArrival: true,
+        fabric: "Premium embroidered silk blend",
+        description: "An evening statement with a romantic silhouette, delicate detailing and a fluid drape. Created for intimate celebrations and memorable occasions.",
+        stock: stock([3, 6, 5, 3, 1]),
+        accessory: "petal-scarf",
     }),
+
     make("saffron-morning", "Saffron Morning", "sets", 9200, "#ba8740", "#f5ddb3", "#eee4ce", "flower", {
-        colorName: "Golden saffron", subtitle: "Bring your own sunshine.", newArrival: true,
+        image: "https://images.unsplash.com/photo-1669199208356-fdc383f4c880?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        colorName: "Golden saffron",
+        subtitle: "Bring your own sunshine.",
+        newArrival: true,
+        fabric: "Lightweight woven cotton",
+        description: "A sun-inspired everyday ensemble with a relaxed fit, soft texture and timeless ethnic appeal. Made for effortless mornings and unhurried afternoons.",
+        stock: stock([4, 7, 6, 3, 2]),
+        accessory: "sandstone-scarf",
     }),
+
     make("cloud-linen", "Cloud Linen", "sets", 8800, "#dfd4bd", "#948169", "#ebe8e0", "sprig", {
-        colorName: "Natural linen", subtitle: "Nothing extra. Everything you need.",
+        image: "https://images.unsplash.com/photo-1693987261489-41545984cea5?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        colorName: "Natural linen",
+        subtitle: "Nothing extra. Everything you need.",
+        fabric: "Premium linen blend",
+        description: "Understated elegance in its purest form. A relaxed, breathable ensemble with subtle detailing and a natural finish that never feels overdone.",
+        stock: stock([5, 8, 6, 4, 2]),
+        accessory: "sandstone-scarf",
     }),
+
     make("lilac-hours", "Lilac Hours", "dresses", 11800, "#9a88af", "#ead9ca", "#e9e3ee", "botanical", {
-        colorName: "Lavender mist", subtitle: "For the beautifully unplanned.", newArrival: true,
+        image: "https://images.unsplash.com/photo-1669199815287-e21768199a88?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        colorName: "Lavender mist",
+        subtitle: "For the beautifully unplanned.",
+        newArrival: true,
+        fabric: "Soft flowing embroidered fabric",
+        description: "A dreamy lavender creation featuring a graceful drape and delicate occasion-wear detailing. Made for celebrations that call for something special.",
+        stock: stock([3, 6, 5, 3, 1]),
+        accessory: "petal-scarf",
     }),
+
     make("fern-tunic", "Fern", "sets", 8400, "#49675c", "#cfca9e", "#dce5df", "flower", {
-        colorName: "Deep fern", subtitle: "A little closer to nature.",
+        image: "https://images.unsplash.com/photo-1669199815287-e21768199a88?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        colorName: "Deep fern",
+        subtitle: "A little closer to nature.",
+        fabric: "Breathable cotton blend",
+        description: "Inspired by lush botanical gardens, this relaxed tunic set brings together natural tones, understated detailing and everyday comfort.",
+        stock: stock([5, 8, 6, 4, 2]),
+        accessory: "sandstone-scarf",
     }),
+
     make("sandstone-scarf", "Sandstone", "scarves", 2800, "#c6a58a", "#f0ded0", "#ece1d5", "sprig", {
-        colorName: "Warm sand", subtitle: "The layer that goes with everything.", fabric: "Illustrated lightweight modal",
+        image: "https://images.unsplash.com/photo-1669199208146-cf9144afde51?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        colorName: "Warm sand",
+        subtitle: "The layer that goes with everything.",
+        fabric: "Lightweight modal",
+        description: "A versatile finishing layer in a warm sandstone palette. Designed to complement earthy neutrals, botanical prints and everyday ethnic ensembles.",
+        stock: { "One size": 12 },
     }),
+
     make("petal-scarf", "Petal", "scarves", 2800, "#ba8c9a", "#f0d6de", "#eee0e5", "flower", {
-        colorName: "Petal pink", subtitle: "A soft finishing note.", fabric: "Illustrated lightweight modal", newArrival: true,
+        image: "https://images.unsplash.com/photo-1669199205165-fc95b5be4563?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        colorName: "Petal pink",
+        subtitle: "A soft finishing note.",
+        fabric: "Lightweight modal",
+        newArrival: true,
+        description: "A soft pink accessory designed to bring a delicate finishing touch to your wardrobe. Pair it with understated neutrals or romantic occasion wear.",
+        stock: { "One size": 10 },
     }),
+
     make("midnight-wrap", "Midnight Wrap", "scarves", 5800, "#353946", "#b7a184", "#dedfe6", "botanical", {
-        colorName: "Midnight ink", subtitle: "Some things are worth waiting for.", stock: { "One size": 0 },
+        image: "https://images.unsplash.com/photo-1693987642928-567ab35319d7?q=80&w=1000&auto=format&fit=crop",
+        colorName: "Midnight ink",
+        subtitle: "Some things are worth waiting for.",
+        fabric: "Premium embroidered modal",
+        description: "A sophisticated statement wrap in deep midnight tones. An elegant finishing layer designed for evening styling and elevated everyday looks.",
+        stock: { "One size": 0 },
     }),
 ];
 

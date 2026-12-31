@@ -17,31 +17,51 @@
 }
 
 :root {
-    --paper: #fff;
-    --white: #fff;
-    --ink: #161413;
-    --mist: #f5f3ef;
-    --soft: #5f5a56;
+    /* Backgrounds */
+    --paper: #FFFCF5;
+    --white: #FFFFFF;
+    --mist: #F5F0E6;
+    --stage-bg: #E9E4D5;
+
+    /* Text: Olive instead of black */
+    --ink: #343D2C;
+    --soft: #707563;
     --muted: var(--soft);
-    --rani: #7a1c2e;
+
+    /* Main Brand Colours */
+    --rani: #596545;
     --accent: var(--rani);
-    --accent-wash: #f7eef1;
-    --line: rgba(22, 20, 19, .16);
-    --line-strong: rgba(22, 20, 19, .5);
-    --stage-bg: #f1ece6;
-    --overlay: rgba(255, 255, 255, .94);
-    --shadow: rgba(22, 20, 19, .08);
-    --danger: #9b2c2c;
+    --accent-wash: #E8EBDC;
+
+    /* Borders */
+    --line: rgba(89, 101, 69, .18);
+    --line-strong: rgba(89, 101, 69, .5);
+
+    /* Overlays */
+    --overlay: rgba(255, 252, 245, .95);
+    --shadow: rgba(52, 61, 44, .10);
+
+    /* Errors */
+    --danger: #A04444;
+
+    /* Fonts */
     --disp: "Viaoda Libre", "Iowan Old Style", Palatino, serif;
     --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
     --display-tracking: -.015em;
+
+    /* Font Sizes */
     --text-xs: .75rem;
     --text-sm: .875rem;
     --text-base: 1rem;
     --text-body: 1.0625rem;
     --text-lg: 1.125rem;
+
+    /* Layout */
     --pad: clamp(20px, 3.4vw, 56px);
     --gap: clamp(56px, 7vw, 112px);
+
+    /* Animation */
     --ease: cubic-bezier(.2, .8, .2, 1);
 }
 * { box-sizing: border-box; }
@@ -114,18 +134,130 @@ summary { cursor: pointer; }
 .nav-link:is(:hover, :focus-visible, .is-active) .nav-link__hint { opacity: 1; transform: translateY(0); }
 .nav-link:is(:hover, :focus-visible, .is-active) .nav-link__icon { opacity: 1; transform: translateX(0) rotate(0); }
 .nav-link:active { box-shadow: none; }
-a.wordmark { position: relative; isolation: isolate; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; justify-self: center; gap: 9px; padding: 12px 14px; border-radius: 8px; font: 400 clamp(56px, 5.2vw, 82px)/.98 var(--disp); letter-spacing: -.025em; color: var(--ink); }
-.wordmark::before { content: ""; position: absolute; inset: 4px -12px; z-index: -1; border-radius: 50%; background: radial-gradient(ellipse, var(--accent-wash), transparent 72%); opacity: 0; transform: scale(.8); transition: opacity .4s, transform .5s var(--ease); pointer-events: none; }
-.wordmark__name { display: block; white-space: nowrap; font-kerning: normal; transition: color .35s, transform .45s var(--ease), text-shadow .45s; }
-.wordmark__signature { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 500 13px/1.2 var(--body); letter-spacing: .16em; color: var(--soft); }
-.wordmark__signature strong { font-weight: 600; color: var(--rani); }
-.wordmark__signature::before, .wordmark__signature::after { content: ""; width: 21px; height: 1px; background: var(--rani); opacity: .45; transform: scaleX(.7); transition: transform .45s var(--ease), opacity .35s; }
-.wordmark__signature::before { transform-origin: right; }
-.wordmark__signature::after { transform-origin: left; }
-.wordmark:is(:hover, :focus-visible)::before { opacity: 1; transform: scale(1.1); }
-.wordmark:is(:hover, :focus-visible) .wordmark__name { color: var(--rani); transform: translateY(-2px); text-shadow: 0 8px 24px var(--shadow); }
-.wordmark:is(:hover, :focus-visible) .wordmark__signature::before, .wordmark:is(:hover, :focus-visible) .wordmark__signature::after { opacity: 1; transform: scaleX(1.15); }
-.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 13px; }
+a.wordmark {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+
+    /* Bigger Dastoor title */
+    font: 400 clamp(64px, 6.5vw, 110px)/1 var(--disp);
+
+    letter-spacing: -.035em;
+    color: var(--ink);
+
+    transition: transform .5s var(--ease);
+}
+
+/* Soft olive glow */
+.wordmark::before {
+    content: "";
+    position: absolute;
+    inset: 4px -20px;
+    z-index: -1;
+    border-radius: 50%;
+
+    background: radial-gradient(
+            ellipse,
+            rgba(89, 101, 69, .16),
+            transparent 72%
+    );
+
+    opacity: 0;
+    transform: scale(.8);
+
+    transition:
+            opacity .5s ease,
+            transform .6s var(--ease);
+
+    pointer-events: none;
+}
+
+/* Main Dastoor lettering */
+.wordmark__name {
+    display: block;
+    white-space: nowrap;
+    font-kerning: normal;
+
+    transition:
+            color .4s ease,
+            transform .5s var(--ease),
+            text-shadow .5s ease;
+}
+
+/* Small by TK signature */
+.wordmark__signature {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    font: 500 15px/1.2 var(--body);
+    letter-spacing: .2em;
+    color: var(--soft);
+}
+
+.wordmark__signature strong {
+    font-weight: 600;
+    color: var(--rani);
+}
+
+/* Decorative signature lines */
+.wordmark__signature::before,
+.wordmark__signature::after {
+    content: "";
+    width: 28px;
+    height: 1px;
+
+    background: #AD8954;
+    opacity: .65;
+
+    transform: scaleX(.7);
+
+    transition:
+            transform .5s var(--ease),
+            opacity .4s ease;
+}
+
+.wordmark__signature::before {
+    transform-origin: right;
+}
+
+.wordmark__signature::after {
+    transform-origin: left;
+}
+
+/* Hover glow */
+.wordmark:is(:hover, :focus-visible)::before {
+    opacity: 1;
+    transform: scale(1.15);
+}
+
+/* Luxury hover effect */
+.wordmark:is(:hover, :focus-visible) .wordmark__name {
+    color: #596545;
+    transform: translateY(-3px) scale(1.025);
+
+    text-shadow:
+            0 8px 25px rgba(89, 101, 69, .15);
+}
+
+/* Signature interaction */
+.wordmark:is(:hover, :focus-visible)
+.wordmark__signature::before,
+.wordmark:is(:hover, :focus-visible)
+.wordmark__signature::after {
+    opacity: 1;
+    transform: scaleX(1.2);
+}.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 13px; }
 .header-actions .icon-button, .mobile-menu-trigger { border: 1px solid transparent; transition: background .25s, border-color .25s, color .25s, box-shadow .3s; }
 .header-actions .icon, .mobile-menu-trigger .icon { transition: transform .35s var(--ease); }
 .header-actions .icon-button:is(:hover, :focus-visible, [aria-expanded="true"]), .mobile-menu-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--accent-wash); border-color: var(--line); color: var(--rani); box-shadow: 0 5px 15px var(--shadow); }
@@ -153,7 +285,19 @@ a.wordmark { position: relative; isolation: isolate; display: inline-flex; flex-
 form[aria-busy="true"] { cursor: progress; }
 form[aria-busy="true"] input, form[aria-busy="true"] select { opacity: .7; }
 
-.hero { display: grid; grid-template-columns: .95fr 1.2fr; min-height: 680px; position: relative; overflow: hidden; }
+.hero {
+    display: grid;
+    grid-template-columns: .95fr 1.2fr;
+    min-height: 680px;
+    position: relative;
+    overflow: hidden;
+
+    /* Dynamic background */
+    background-color: var(--hero-bg, #E9E4D5);
+
+    /* Smooth transition between outfits */
+    transition: background-color 1.2s ease-in-out;
+}
 .hero-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 48px 0 72px; z-index: 2; }
 .hero-copy .eyebrow { display: flex; align-items: center; gap: 16px; color: var(--accent); }
 .hero-copy .eyebrow:before { content: ""; width: 32px; height: 1px; background: currentColor; }
@@ -792,4 +936,9 @@ dialog.modal { width: min(610px, calc(100% - 30px)); max-height: calc(100dvh - 5
     .product-card .product-picture .garment-art, .product-card .card-quick .icon { transform: none !important; }
     .stage-world { animation: none; }
     .collection-tile::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero {
+        transition: none;
+    }
 }
