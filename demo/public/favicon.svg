@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <title>Dastoor by TK</title>
+    <style>
+        .bg { fill: #161413; }
+        .fg { fill: #ffffff; }
+
+        @media (prefers-color-scheme: dark) {
+        .bg { fill: #ffffff; }
+        .fg { fill: #161413; }
+        }
+    </style>
+
+    <rect class="bg" width="64" height="64" rx="14" fill="#161413"/>
+
+    <text
+            class="fg"
+            x="32"
+            y="46"
+            text-anchor="middle"
+            font-family="system-ui, -apple-system"
+            font-size="40"
+            font-weight="700"
+    >D</text>
+</svg>

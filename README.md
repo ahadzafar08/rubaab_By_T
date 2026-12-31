@@ -12,9 +12,9 @@ Set-Location .\website-blueprint\demo
 npm start
 ```
 
-Open **http://127.0.0.1:4173**. Node.js 20+ is required; no package installation or external account is needed. The demo includes an illustrated storefront, catalogue/product pages, persistent browser-local bag, simulated checkout, and an unauthenticated local admin preview. No real payments or messages are sent.
+Open **http://127.0.0.1:4173**. Node.js 22.13+ is required; no package installation or external account is needed. The local store now includes SQLite-backed carts, inventory and orders, simulated checkout, and protected admin access. Run `npm run admin:setup` in the demo directory to provision the administrator privately. No real payments or messages are sent. See `demo\BACKEND.md` for the implemented APIs and operational details.
 
-The package registry was unavailable, so the owner approved native HTML/CSS/JavaScript for this sample. The Next.js production blueprint below is unchanged.
+The package registry was unavailable, so the owner approved native HTML/CSS/JavaScript for this sample and later approved a working local backend. The backend uses Node's built-in SQLite support to remain dependency-free. The Next.js/PostgreSQL production blueprint below is unchanged.
 
 This package describes a complete, custom-coded online store inspired by the presentation of [AK by Amna Khan](https://www.akbyamnakhan.com/). It is intended for a business owner who wants to operate the store without editing code.
 

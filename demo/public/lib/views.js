@@ -1,4 +1,3 @@
-
 import { BRAND, BRAND_NAME, BRAND_DESIGNER, COLLECTIONS, FREE_SHIPPING, SIZES, filterProducts } from "./catalog.js";
 import { productsFor, quoteCart } from "./commerce.js";
 import { garmentArt } from "./art.js";
@@ -75,7 +74,7 @@ export function footer() {
     <footer class="footer"><div class="shell">
       <div class="footer-grid"><div class="footer-brand">${wordmark()}<p>A considered wardrobe for the beautifully ordinary. An original, illustrated sample store made for you to explore.</p></div>
         <div class="footer-links"><h3>Explore</h3>${link("/collections", "All pieces")}${link("/collections?collection=sets", "Everyday sets")}${link("/collections?collection=dresses", "Easy dresses")}${link("/collections?collection=scarves", "Scarves & layers")}</div>
-        <div class="footer-links"><h3>A little help</h3>${link("/contact", `Contact ${esc(BRAND_NAME)}`)}${link("/shipping", "Shipping")}${link("/returns", "Returns & exchanges")}${link("/faq", "Your questions")}</div>
+        <div class="footer-links"><h3>A little help</h3>${link("/checkout?history=1", "My demo orders")}${link("/contact", `Contact ${esc(BRAND_NAME)}`)}${link("/shipping", "Shipping")}${link("/returns", "Returns & exchanges")}${link("/faq", "Your questions")}</div>
         <div class="footer-links"><h3>Make it yours</h3><p>Sample products. Original illustrations.<br>No real purchases or messages.</p>${link("/admin", "Explore the admin preview")}${link("/about", "About this demo")}</div>
       </div><div class="footer-word" aria-hidden="true">${esc(BRAND_NAME)}</div>
       <div class="footer-bottom"><span>${esc(BRAND)} &copy; ${new Date().getFullYear()} &nbsp; / &nbsp; Local demonstration. Sample prices in USD.</span><span>${link("/privacy", "Demo privacy")} &nbsp;&nbsp; ${link("/terms", "Demo terms")} &nbsp;&nbsp; <button class="remove-button" data-action="reset">Reset demo</button></span></div>
@@ -144,9 +143,9 @@ function home(state, ui) {
 
 export function faqList() {
     return `<div class="accordion"><details><summary>Can I actually buy these pieces?</summary><p>Not in this demo. You can choose sizes, fill your bag, and simulate a successful or declined checkout. No card details, payments, or shipments are involved.</p></details>
-    <details><summary>Will my bag stay when I come back?</summary><p>Yes, when browser storage is enabled. Your bag, sample orders, and admin edits stay in this browser on this local address. Nothing is sent to a server.</p></details>
+    <details><summary>Will my bag stay when I come back?</summary><p>Your bag and demo orders are saved in the local server database and associated with an HttpOnly session cookie. Return using the same browser and address before the session expires. Product prices and inventory are shared across sessions.</p></details>
     <details><summary>What does delivery cost in the sample?</summary><p>The sample uses USD pricing, $8 demo delivery, and free demo delivery from $150. Sample tax is $0. These are illustrations, not real shipping or tax policies.</p></details>
-    <details><summary>Can I change products and inventory?</summary><p>Open Admin preview to change sample prices and stock, see demo orders, or simulate fulfilment and refunds. It has no authentication and must not be used as a real admin system.</p></details></div>`;
+    <details><summary>Can I change products and inventory?</summary><p>Sign in through the protected admin page to change sample prices and stock, view orders, or simulate fulfilment and refunds. An operator must provision the admin account from the command line; there is no public registration.</p></details></div>`;
 }
 
 function catalog(url, state) {
@@ -237,33 +236,45 @@ export function bagDialog(state) {
 
 function cartPage(state) {
     const quote = quoteCart(state);
-    return `<div class="shell page-top">${breadcrumb("Your bag")}<header class="page-heading"><span class="eyebrow">A few good choices</span><h1>Your lovely little bag.</h1><p>Good company for the days ahead. This is a browser-local preview, not a real order.</p></header>
-    ${quote.count ? `<div class="cart-layout"><div>${cartLines(state)}</div><aside class="panel summary"><h2>The little summary</h2>${shippingProgress(state)}${totals(quote)}${quote.canCheckout ? arrowLink("/checkout", "Explore demo checkout", "button wide") : '<p class="error-text">Please update unavailable items before checkout.</p>'}<p class="summary-note">Your sample data stays in this browser. No payment information is collected.</p></aside></div>` : emptyState("A little room for something lovely.", "Your bag is empty. Let's find a favourite.", "/collections", "Discover the collection", "bag")}</div>`;
+    return `<div class="shell page-top">${breadcrumb("Your bag")}<header class="page-heading"><span class="eyebrow">A few good choices</span><h1>Your lovely little bag.</h1><p>Your session's bag is saved on the local server. Prices and availability are rechecked before a demo order is created.</p></header>
+    ${quote.count ? `<div class="cart-layout"><div>${cartLines(state)}</div><aside class="panel summary"><h2>The little summary</h2>${shippingProgress(state)}${totals(quote)}${quote.canCheckout ? arrowLink("/checkout", "Explore demo checkout", "button wide") : '<p class="error-text">Please update unavailable items before checkout.</p>'}<p class="summary-note">Your session cookie identifies this saved bag. No payment information is collected.</p></aside></div>` : emptyState("A little room for something lovely.", "Your bag is empty. Let's find a favourite.", "/collections", "Discover the collection", "bag")}</div>`;
 }
 
 function checkoutPage(url, state) {
+    if (url.searchParams.get("history") === "1") {
+        return `<section class="shell page-top"><header class="page-heading"><span class="eyebrow">Your recent visits</span><h1>A little order history.</h1><p>The latest orders available to this session, saved on the local server. Administrators can see all recent demo orders. No payments or shipments are real.</p><button class="button outline small" data-action="refresh-data">Refresh order status</button></header>
+      ${state.orders.length ? `<div class="order-history-list">${state.orders.map((order) => `<article class="panel order-history-card"><div><span class="eyebrow">${niceDate(order.createdAt)}</span><h2>${esc(order.id)}</h2><p class="muted">${order.lines.reduce((sum, line) => sum + line.quantity, 0)} pieces / ${money(order.totalMinor)}</p></div><div><span class="status-badge ${order.status === "Refunded" ? "refunded" : ""}">${order.status}</span>${arrowLink(`/checkout?order=${order.id}`, "View receipt", "text-link")}</div></article>`).join("")}</div>` : emptyState("Your first order awaits.", "Try a simulated checkout to see your saved receipt and fulfilment status here.", "/collections", "Explore the collection", "box")}</section>`;
+    }
     const orderId = url.searchParams.get("order");
     if (orderId) {
         const order = state.orders.find((item) => item.id === orderId);
-        if (!order) return notFound("That demo order isn't here.", "Demo orders exist only in the browser that created them. No order was created by opening this URL.");
-        return `<div class="shell"><section class="order-success"><div class="success-seal">${icon("check")}</div><span class="eyebrow">A little preview of a happy ending</span><h1>That looks lovely<br><em>on your day.</em></h1><p>Your demo order was saved in this browser. No payment was taken, no message was sent, and no parcel is on its way.</p><div class="panel"><div class="subtotal-row"><span>${esc(order.id)}</span><span class="status-badge ${order.status === "Refunded" ? "refunded" : ""}">${order.status}</span></div><p class="muted" style="font-size:var(--text-sm)">${niceDate(order.createdAt)} / Sample order</p>${order.lines.map((line) => `<div class="subtotal-row" style="font-size:var(--text-base);margin-top:16px"><span>${esc(line.name)} / ${esc(line.size)} / Qty ${line.quantity}</span><span>${money(line.priceMinor * line.quantity)}</span></div>`).join("")}${totals(order)}</div><div class="success-actions">${arrowLink("/collections", "Keep exploring", "button")}${link("/admin", "See the admin preview", "button outline")}</div></section></div>`;
+        if (!order) return notFound("That demo order isn't here.", "This order is not available to your current session. No order was created by opening this URL.");
+        return `<div class="shell"><section class="order-success"><div class="success-seal">${icon("check")}</div><span class="eyebrow">A little preview of a happy ending</span><h1>That looks lovely<br><em>on your day.</em></h1><p>Your demo order was saved in the local database. No payment was taken, no message was sent, and no parcel is on its way.</p><div class="panel"><div class="subtotal-row"><span>${esc(order.id)}</span><span class="status-badge ${order.status === "Refunded" ? "refunded" : ""}">${order.status}</span></div><p class="muted" style="font-size:var(--text-sm)">${niceDate(order.createdAt)} / Sample order</p>${order.lines.map((line) => `<div class="subtotal-row" style="font-size:var(--text-base);margin-top:16px"><span>${esc(line.name)} / ${esc(line.size)} / Qty ${line.quantity}</span><span>${money(line.priceMinor * line.quantity)}</span></div>`).join("")}${totals(order)}</div><div class="success-actions">${arrowLink("/collections", "Keep exploring", "button")}${link("/admin", "Open protected admin", "button outline")}</div></section></div>`;
     }
     const quote = quoteCart(state);
     if (!quote.lines.length) return `<div class="shell">${emptyState("First, find a favourite.", "Your bag is empty. Add a piece to try the simulated checkout.", "/collections", "Explore the collection", "bag")}</div>`;
     return `<div class="shell page-top">${breadcrumb("Demo checkout")}<header class="page-heading"><span class="eyebrow">Just a little preview</span><h1>Make it a lovely day.</h1></header><div class="checkout-layout"><div>
-    <div class="demo-warning"><strong>No real purchase. No card details.</strong>This checkout creates a sample order in your browser only. The address below is fictional. Please do not enter personal or payment information.</div>
+    <div class="demo-warning"><strong>No real purchase. No card details.</strong>This checkout creates a sample order on the local backend. The address below is fictional. Please do not enter personal or payment information.</div>
     <section class="panel"><h2>A sample delivery address</h2><div class="form-grid"><label class="field"><span>NAME</span><input value="Demo Guest" readonly></label><label class="field"><span>EMAIL</span><input value="guest@example.test" readonly></label><label class="field full-width"><span>ADDRESS</span><input value="123 Sample Lane, Preview City" readonly></label></div></section>
-    <section class="panel"><h2>Try the checkout experience</h2><form data-form="checkout"><fieldset class="checkout-outcomes"><legend class="sr-only">Choose a simulated payment outcome</legend><label class="outcome-option"><input type="radio" name="outcome" value="approved" checked><span>Simulate a successful order<small>Save a demo receipt and update this browser's sample stock.</small></span></label><label class="outcome-option"><input type="radio" name="outcome" value="declined"><span>Simulate a declined payment<small>See the error path. Your bag and stock remain unchanged.</small></span></label></fieldset>
-      ${quote.errors.map((message) => `<p class="error-text">${esc(message)}</p>`).join("")}<button class="button wide" ${quote.canCheckout ? "" : "disabled"}>Place demo order ${icon("arrow")}</button>${errorSlot}<p class="summary-note">This is not a payment gateway. Production checkout and server-side inventory are not implemented in this sample.</p></form></section>
+    <section class="panel"><h2>Try the checkout experience</h2><form data-form="checkout"><fieldset class="checkout-outcomes"><legend class="sr-only">Choose a simulated payment outcome</legend><label class="outcome-option"><input type="radio" name="outcome" value="approved" checked><span>Simulate a successful order<small>Save a receipt and update shared inventory in one database transaction.</small></span></label><label class="outcome-option"><input type="radio" name="outcome" value="declined"><span>Simulate a declined payment<small>See the error path. Your bag and stock remain unchanged.</small></span></label></fieldset>
+      ${quote.errors.map((message) => `<p class="error-text">${esc(message)}</p>`).join("")}<button class="button wide" ${quote.canCheckout ? "" : "disabled"}>Place demo order ${icon("arrow")}</button>${errorSlot}<p class="summary-note">The server checks prices and stock. This is still a payment simulation, not a live gateway; no money moves.</p></form></section>
     </div><aside class="panel summary"><h2>Your chosen pieces</h2>${cartLines(state, false)}${totals(quote)}${link("/cart", "Back to your bag", "text-link")}<p class="summary-note">Demo delivery: $8; free from $150. Sample tax: $0.</p></aside></div></div>`;
 }
 
-function adminPage(state) {
+function adminPage(state, admin = { authenticated: false, configured: false }) {
+    if (!admin.authenticated) {
+        return `<section class="reading-page"><span class="eyebrow">${esc(BRAND)} / Private workspace</span><h1>Your store,<br>behind the scenes.</h1><p>Sign in to manage shared inventory, prices, and demo orders. All changes are authorized by the server.</p>
+      ${admin.configured ? `<form data-form="admin-login" class="panel"><h2>Administrator sign in</h2><div class="form-grid">
+        <label class="field full-width"><span>USERNAME</span><input name="username" autocomplete="username" required></label>
+        <label class="field full-width"><span>PASSWORD</span><input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+        </div><button type="button" class="text-link password-toggle" data-action="toggle-password" aria-pressed="false">Show password</button><button class="button wide">Sign in ${icon("lock")}</button>${errorSlot}</form>` : `<div class="demo-warning"><strong>Admin setup is required.</strong>In the demo directory, run <code>npm run admin:setup</code> to provision your account privately. No default password or public signup is available.</div><button class="button outline" data-action="refresh-data">Check setup status</button>`}
+      <p class="summary-note">Local development backend only. Real payments, email, and production deployment are not enabled.</p></section>`;
+    }
     const products = productsFor(state);
     const units = products.reduce((sum, product) => sum + Object.values(product.stock).reduce((total, quantity) => total + quantity, 0), 0);
     const revenue = state.orders.filter((order) => order.status !== "Refunded").reduce((sum, order) => sum + order.totalMinor, 0);
-    return `<div class="shell page-top">${breadcrumb("Admin preview")}<div class="admin-top"><header class="page-heading"><span class="eyebrow">Behind the ${esc(BRAND_NAME)} edit</span><h1>Make it your own.</h1><p>See how a simple store dashboard could feel.</p></header><button class="button outline small" data-action="reset">${icon("undo")} Reset all demo data</button></div>
-    <div class="demo-warning"><strong>Local admin preview - not a secure admin system.</strong>There is no login or server database. These controls change only sample prices, stock, and orders in this browser. Do not use this demo to store real customer or business data.</div>
+    return `<div class="shell page-top">${breadcrumb("Protected admin")}<div class="admin-top"><header class="page-heading"><span class="eyebrow">Behind the ${esc(BRAND_NAME)} edit</span><h1>Make it your own.</h1><p>Signed in as ${esc(admin.username || "administrator")}. Changes are stored in the local database.</p></header><div class="admin-toolbar"><button class="button outline small" data-action="refresh-data">Refresh data</button><button class="button outline small" data-action="admin-logout">Sign out</button><button class="text-link" data-action="reset">${icon("undo")} Reset shared demo data</button></div></div>
+    <div class="demo-warning"><strong>Protected local admin / simulated payments.</strong>Prices, inventory, and orders are shared server data. Administrative changes require an authenticated session. This remains a local development store, not a production payment system.</div>
     <div class="admin-stats"><div class="stat"><span class="eyebrow">Demo orders</span><strong>${state.orders.length}</strong></div><div class="stat"><span class="eyebrow">Sample order value</span><strong>${money(revenue)}</strong></div><div class="stat"><span class="eyebrow">Sample pieces in stock</span><strong>${units}</strong></div></div>
     <section class="admin-section"><h2>Your demo orders</h2>${state.orders.length ? `<div class="table-scroll"><table class="data-table"><thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th><th>Demo actions</th></tr></thead><tbody>${state.orders.map((order) => `<tr><td>${link(`/checkout?order=${order.id}`, esc(order.id), "text-link")}</td><td>${niceDate(order.createdAt)}</td><td>${money(order.totalMinor)}</td><td><span class="status-badge ${order.status === "Refunded" ? "refunded" : ""}">${order.status}</span></td><td><div class="order-actions">${order.status === "Placed" ? `<button data-action="fulfill-order" data-id="${order.id}" data-status="Packed">Mark packed</button>` : order.status === "Packed" ? `<button data-action="fulfill-order" data-id="${order.id}" data-status="Shipped">Mark shipped</button>` : ""}${order.status !== "Refunded" ? `<button data-action="refund-order" data-id="${order.id}">Simulate refund</button>` : '<span class="muted">No money moved</span>'}</div></td></tr>`).join("")}</tbody></table></div>` : emptyState("Your first demo order awaits.", "Choose a piece and try a successful demo checkout. The receipt will appear here.", "/collections", "Browse the collection", "box", true)}</section>
     <section class="admin-section"><div class="section-heading"><div><h2>The sample collection</h2></div><p>Open a piece to adjust its price and stock. Your edits also update the storefront.</p></div>
@@ -274,12 +285,21 @@ function adminPage(state) {
 const information = {
     "/about": {
         eyebrow: `A little about ${BRAND_NAME}`,
-        title: `The ${BRAND_NAME} story.`,
-        intro: `${BRAND} is presented here as an original, interactive storefront demo. A warm palette, illustrated garments, a playful product showcase, and a real working shopping journey - without any real shopping.`,
+        title: `Beyond the Lines They Drew`,
+        intro: `Every woman has a story. A story of dreams, choices, courage, and becoming who she truly wants to be.
+         But somewhere along the way, the world draws a Daayra around her. \n
+                At ${BRAND}, we believe she was never meant to live within those lines.
+                It was born from a simple belief: a woman should never have to fit into a definition someone else created for her.
+                She can be graceful and fearless. Traditional and unconventional. Soft and strong. Because her identity is hers to define.`,
         sections: [
-            ["An original starting point", `The name ${BRAND} was supplied by the owner. Every garment illustration is drawn in SVG code; products, descriptions, and prices remain sample content. No photography, catalogue, theme code, or logo was copied from the reference store.`],
-            ["A little you can explore", "Browse twelve sample pieces, filter by size or colour name, build a bag, and simulate checkout. In Admin preview, adjust prices and inventory, or move a sample order through fulfilment."],
-            ["What comes next", "Your own branding, product photography, and product information will make this feel like your business. The companion blueprint describes the separate work needed for a database, authenticated admin, real payment provider, emails, and production deployment."],
+            ["More Than What She Wears", `To us, clothing is more than fabric, colours, and silhouettes.
+            It's an expression of individuality, confidence, and freedom.
+            ${BRAND} celebrates the woman who embraces every side of herself, who dresses for her own happiness, and who refuses to let expectations define her possibilities.
+            Elegance isn't about fitting in. It's about being unapologetically yourself.`],
+
+            ["Our Beginning", `${BRAND} is taking its first steps.`],
+            ["What comes next", "Our vision extends beyond this preview: to build a clothing brand that celebrates individuality, confidence, and self-expression.\n" +
+            "Because Daayra isn't about the boundaries around her. It's about the woman who exists beyond them"],
         ],
     },
     "/shipping": {
@@ -294,21 +314,46 @@ const information = {
     },
     "/privacy": {
         eyebrow: "Small details, honestly explained", title: "Your browser. Your preview.",
-        intro: "This local sample stores its shopping bag, demo orders, price edits, and stock edits in your browser's localStorage under the key studio-store-demo-v1.",
-        sections: [["What is not collected", "Checkout uses a fixed fictional guest and address. There are no card fields, analytics, remote images, external font requests, trackers, or external API calls. Contact and newsletter forms do not store or send the text you enter."], ["Clear the sample", "Use Reset demo to remove only this demo's saved browser data. The historical storage key is retained so your existing bag and orders survive the brand-name change. Different browsers or local server addresses have separate data."], ["Not a production privacy policy", "A real store needs an owner-approved privacy and retention policy, authenticated systems, and appropriate consent and data-protection controls. Do not use this prototype to collect real customer information."]],
+        intro: "Carts, sample orders, stock, prices, and administrator credentials are stored on this computer in a local SQLite database. An HttpOnly session cookie identifies your cart; passwords and session tokens are stored as hashes rather than plaintext.",
+        sections: [["What is not collected", "Checkout uses a fixed fictional guest and address. No card fields, analytics, external font requests, trackers, or payment services are used. Contact and newsletter forms remain previews and do not save or send their contents."], ["Your session", "Visitors can see only their own orders; authenticated administrators can manage shared store data. Clearing cookies or letting a session expire removes access to that visitor session, but does not delete database records."], ["Legacy browser data", "Data from the earlier browser-only version is not automatically imported or deleted. Its old localStorage key is retained untouched. Global sample-data reset is restricted to administrators."], ["Not a production privacy policy", "Use fictional data only. A public launch requires approved retention policies, HTTPS hosting, payment/email integrations, operational controls, and further security review."]],
     },
     "/terms": {
         eyebrow: "A clear little agreement", title: "This is a demonstration.",
         intro: `${BRAND} is presented here as a local storefront preview. Products, prices, stock counts, claims, and order statuses are sample content only.`,
-        sections: [["No transactions", "Adding items, placing a demo order, or simulating a refund does not enter a purchase agreement, move money, send an email, or arrange a shipment."], ["Local use only", "The bundled server listens on 127.0.0.1. The admin preview is intentionally unauthenticated and browser-local. Do not deploy this demo publicly as a working commerce site."], ["Your real business", "Replace this placeholder with terms reviewed for your actual business before launching a production store. The planning documents describe additional implementation and approval gates."]],
+        sections: [["No transactions", "Adding items, placing a demo order, or simulating a refund does not enter a purchase agreement, move money, send an email, or arrange a shipment."], ["Local use only", "The bundled server listens on 127.0.0.1 and persists sample data in SQLite. Admin access requires a privately provisioned account. Do not expose this local development system as a production commerce service."], ["Your real business", "Replace this placeholder with terms reviewed for your actual business before launching a production store. The planning documents describe additional implementation and approval gates."]],
     },
 };
+//bold daayra for info page
+function formatInfoText(text, path) {
+    const safeText = esc(text);
+
+    if (path === "/about") {
+        return safeText.replace(
+            /\bdaayra\b/gi,
+            (match) => `<strong><em>${match}</em></strong>`
+        );
+    }
+
+    return safeText;
+}
 
 function infoPage(path) {
     if (path === "/faq") return `<section class="reading-page"><span class="eyebrow">A little help along the way</span><h1>Your questions,<br>with care.</h1><p>This preview lets you explore the experience of a small online store. Here is how it works.</p>${faqList()}</section>`;
     if (path === "/contact") return `<section class="reading-page"><span class="eyebrow">Say a little hello</span><h1>A note to ${esc(BRAND_NAME)}.</h1><p>A preview of your future contact page. Please use made-up information: this form does not save or send messages.</p><form data-form="contact"><div class="form-grid"><label class="field"><span>YOUR NAME</span><input name="name" placeholder="Demo Guest" required maxlength="100"></label><label class="field"><span>EMAIL ADDRESS</span><input name="email" type="email" placeholder="guest@example.test" required maxlength="254"></label><label class="field full-width"><span>YOUR NOTE</span><textarea name="message" placeholder="Try a sample message..." required maxlength="2000"></textarea></label></div><button class="button">Preview message ${icon("arrow")}</button>${errorSlot}<p class="summary-note" data-form-feedback role="status"></p></form></section>`;
     const info = information[path];
-    return `<article class="reading-page"><span class="eyebrow">${esc(info.eyebrow)}</span><h1>${esc(info.title)}</h1><p>${esc(info.intro)}</p>${info.sections.map(([heading, text]) => `<h2>${esc(heading)}</h2><p>${esc(text)}</p>`).join("")}${arrowLink("/collections", "Back to the collection", "text-link")}</article>`;
+    return `<article class="reading-page">
+    <span class="eyebrow">${esc(info.eyebrow)}</span>
+    <h1>${esc(info.title)}</h1>
+
+    <p>${formatInfoText(info.intro, path)}</p>
+
+    ${info.sections.map(([heading, text]) => `
+        <h2>${esc(heading)}</h2>
+        <p>${formatInfoText(text, path)}</p>
+    `).join("")}
+
+    ${arrowLink("/collections", "Back to the collection", "text-link")}
+</article>`;
 }
 
 export function emptyState(title, text, href, buttonText, symbol = "bag", compact = false) {
@@ -330,7 +375,7 @@ export function page(url, state, ui) {
     }
     if (path === "/cart") return { title: "Your bag", html: cartPage(state) };
     if (path === "/checkout") return { title: "Demo checkout", html: checkoutPage(url, state) };
-    if (path === "/admin") return { title: "Local admin preview", html: adminPage(state) };
+    if (path === "/admin") return { title: "Protected admin", html: adminPage(state, ui.admin) };
     if (Object.hasOwn(information, path) || ["/faq", "/contact"].includes(path)) return { title: information[path]?.title || (path === "/contact" ? "Contact" : "Your questions"), html: infoPage(path) };
     return { title: "Page not found", html: notFound() };
 }

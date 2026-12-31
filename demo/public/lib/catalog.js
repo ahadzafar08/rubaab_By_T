@@ -1,7 +1,7 @@
 // public/lib/catalog.js
 
-export const BRAND_NAME = "Dastoor";
-export const BRAND_DESIGNER = "TK";
+export const BRAND_NAME = "Daayra";
+export const BRAND_DESIGNER = "TanyaK";
 export const BRAND = `${BRAND_NAME} by ${BRAND_DESIGNER}`;
 export const CURRENCY = "USD";
 export const FREE_SHIPPING = 15000;
@@ -29,18 +29,43 @@ const make = (id, name, collection, priceMinor, color, accent, background, desig
 });
 
 export const PRODUCTS = [
-    make("terra-set", "Terra", "sets", 9800, "#a44d39", "#e5b789", "#efdfd3", "botanical", {
-        colorName: "Warm terracotta", subtitle: "The everyday, a little warmer.", bestSeller: true, newArrival: true,
-        description: "Meet your slow-morning-to-sunset set. A warm terracotta tunic, an airy straight-leg trouser, and a botanical print that feels like a little garden of your own.",
-        stock: stock([3, 8, 6, 4, 0]), accessory: "sandstone-scarf",
-    }),
+    make(
+        "terra-set",
+        "Terra",
+        "sets",
+        9800,
+        "#a44d39",
+        "#e5b789",
+        "#efdfd3",
+        "botanical",
+        {
+            image: "/images/unsplash1.jpg",
+            colorName: "Warm terracotta",
+            subtitle: "The everyday, a little warmer.",
+            bestSeller: true,
+            newArrival: true,
+            description:
+                "Meet your slow-morning-to-sunset set. A warm terracotta tunic, an airy straight-leg trouser, and a botanical print that feels like a little garden of your own.",
+            stock: stock([3, 8, 6, 4, 0]),
+            accessory: "sandstone-scarf",
+        }
+    ),
     make("sage-story", "Sage Story", "sets", 11200, "#65765d", "#d8d4ac", "#e3e7da", "sprig", {
-        colorName: "Soft sage", subtitle: "A breath of fresh air.", bestSeller: true, newArrival: true,
+        image: "/images/unsplash2.jpg",
+        colorName: "Soft sage",
+        subtitle: "A breath of fresh air.",
+        bestSeller: true,
+        newArrival: true,
         accessory: "sandstone-scarf",
     }),
+
     make("quiet-rose", "Quiet Rose", "dresses", 10400, "#b87d83", "#efd4c3", "#f0e0dd", "flower", {
-        colorName: "Dusty rose", subtitle: "Softness is a state of mind.", bestSeller: true,
-        fabric: "Illustrated soft woven cotton", accessory: "petal-scarf",
+        image: "/images/unsplash3.jpg",
+        colorName: "Dusty rose",
+        subtitle: "Softness is a state of mind.",
+        bestSeller: true,
+        fabric: "Illustrated soft woven cotton",
+        accessory: "petal-scarf",
     }),
     make("dusk-blue", "Dusk Blue", "sets", 10800, "#536e88", "#d9cbb1", "#dce5eb", "botanical", {
         colorName: "Evening blue", subtitle: "A little calm to carry with you.", bestSeller: true,

@@ -38,8 +38,8 @@ describe("loopback-only static demo server", () => {
     });
     it("serves both self-hosted fonts with WOFF2 content types and their licences", async () => {
         for (const [font, license] of [
-            ["viaoda-libre-latin.woff2", "Viaoda-Libre-OFL.txt"],
-            ["instrument-sans-latin.woff2", "Instrument-Sans-OFL.txt"],
+            ["viaoda-libre-latin.woff2", "viaoda-libre-license.txt"],
+            ["instrument-sans-latin.woff2", "instrument-sans-license.txt"],
         ]) {
             const response = await fetch(`${base}/fonts/${font}`);
             assert.equal(response.status, 200, font);

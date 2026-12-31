@@ -4,6 +4,9 @@ import { readFile, stat } from "node:fs/promises";
 import { dirname, extname, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { BRAND, PRODUCTS } from "./public/lib/catalog.js";
+import { createBackend } from "./backend/store.mjs";
+import { apiHandler } from "./backend/http.mjs";
+
 
 const publicRoot = resolve(dirname(fileURLToPath(import.meta.url)), "public");
 const pages = new Set([
@@ -14,8 +17,19 @@ const types = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
+
+    // Images
     ".svg": "image/svg+xml",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".avif": "image/avif",
+
+    // Fonts
     ".woff2": "font/woff2",
+
+    // Text
     ".txt": "text/plain; charset=utf-8",
 };
 const headers = {
@@ -31,18 +45,17 @@ const headers = {
     ].join("; "),
 };
 
-export function createDemoServer() {
-    return createServer(async (request, response) => {
+export function createDemoServer(options = {}) {
+    const backend = options.backend ?? createBackend(options);
+    const handleApi = apiHandler(backend, options);
+    const server = createServer(async (request, response) => {
         const finish = (status, message) => {
-            response.writeHead(status, { ...headers, "Content-Type": "text/plain; charset=utf-8" });
-            response.end(request.method === "HEAD" ? undefined : message);
+            const isApi = /^\/api(?:\/|\?|$)/.test(request.url ?? "");
+            response.writeHead(status, { ...headers, "Content-Type": isApi ? "application/json; charset=utf-8" : "text/plain; charset=utf-8" });
+            response.end(request.method === "HEAD" ? undefined : isApi ? JSON.stringify({ error: message }) : message);
         };
         if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(request.headers.host ?? "")) {
             return finish(403, "This demonstration is available on localhost only.");
-        }
-        if (!["GET", "HEAD"].includes(request.method)) {
-            response.setHeader("Allow", "GET, HEAD");
-            return finish(405, "This local demo has no server-side purchase or payment API.");
         }
         let pathname;
         try {
@@ -52,6 +65,13 @@ export function createDemoServer() {
         }
         if (pathname.includes("\0") || pathname.includes("\\") || pathname.split("/").includes("..")) {
             return finish(400, "Invalid path.");
+        }
+        if (pathname === "/api" || pathname.startsWith("/api/")) {
+            return handleApi(request, response, pathname, headers);
+        }
+        if (!["GET", "HEAD"].includes(request.method)) {
+            response.setHeader("Allow", "GET, HEAD");
+            return finish(405, "Use the local demo API for supported mutations. Payments remain simulated.");
         }
         const productMatch = pathname.match(/^\/products\/([^/]+)\/?$/);
         const knownProduct = productMatch && PRODUCTS.some((product) => product.slug === productMatch[1]);
@@ -76,6 +96,11 @@ export function createDemoServer() {
             finish(500, "Unable to load this demo page.");
         }
     });
+    server.backend = backend;
+    if (!options.backend) server.on("close", () => backend.close());
+    server.requestTimeout = 15000;
+    server.headersTimeout = 10000;
+    return server;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -88,14 +113,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
             console.error("PORT must be an integer from 1 to 65535.");
             process.exitCode = 1;
         } else {
-            const server = createDemoServer();
+            const server = createDemoServer({ databasePath: resolve(publicRoot, "..", "data", "dastoor.sqlite") });
             server.on("error", (error) => {
                 console.error(`Cannot start the demo: ${error.message}`);
                 process.exitCode = 1;
             });
             server.listen(port, "127.0.0.1", () => {
                 console.log(`${BRAND} demo: http://127.0.0.1:${port}`);
-                console.log("Local browser data only. No real payments, accounts, or messages.");
+                console.log("Local SQLite demo data. Protected local admin. Payments are simulated; no real charges.");
                 console.log("Press Ctrl+C to stop.");
             });
         }

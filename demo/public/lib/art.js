@@ -4,7 +4,23 @@ import { escapeHtml } from "./utils.js";
 let serial = 0;
 
 export function garmentArt(product, { scene = false, detail = false, decorative = true } = {}) {
+    if (product.image) {
+        const imageUrl = new URL(product.image, window.location.origin);
 
+        if (!["http:", "https:"].includes(imageUrl.protocol)) {
+            throw new Error("Unsupported image URL");
+        }
+
+        return `
+      <img
+        src="${escapeHtml(imageUrl.href)}"
+        alt="${decorative ? "" : escapeHtml(product.name)}"
+        class="garment-art garment-photo"
+        loading="${scene ? "eager" : "lazy"}"
+        decoding="async"
+      />
+    `;
+    }
 
 
     const id = `illustration-${++serial}`;

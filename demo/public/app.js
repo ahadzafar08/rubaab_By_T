@@ -1,6 +1,6 @@
 import { BRAND, BRAND_NAME } from "./lib/catalog.js";
 import { DemoError, productsFor, quoteCart } from "./lib/commerce.js";
-import { createStore, STORAGE_KEY } from "./lib/store.js";
+import { createApiStore } from "./lib/api-store.js";
 import { garmentArt } from "./lib/art.js";
 import { header, footer, page, bagDialog, heroLooks, featuredGrid, sizeOptions, mobileNavigation, navigationIsActive } from "./lib/views.js";
 import { carouselSlot, wrapIndex, pointerPose, dragOffset } from "./lib/motion.js";
@@ -20,11 +20,14 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 const motionProperties = ["--pointer-x", "--pointer-y", "--tilt-x", "--tilt-y", "--shift-x", "--shift-y"];
 
-const store = createStore({
-  getItem: (key) => window.localStorage.getItem(key),
-  setItem: (key, value) => window.localStorage.setItem(key, value),
-  removeItem: (key) => window.localStorage.removeItem(key),
-});
+const store = createApiStore({ onBusy: (busy) => {
+    document.body.classList.toggle("is-saving", busy);
+    const status = document.getElementById("connection-status");
+    if (status) {
+      status.textContent = busy ? "Connecting / saving..." : store.isReady() ? "Connected to local backend" : "Backend not connected";
+      status.dataset.busy = String(busy);
+    }
+  } });
 
 document.getElementById("header").innerHTML = header(store.getState(), new URL(window.location.href));
 document.getElementById("footer").innerHTML = footer();
@@ -56,8 +59,8 @@ function restoreFocus(saved) {
   if (!saved.action) return false;
   const area = dialog.open ? dialog : main;
   const target = [...area.querySelectorAll("[data-action]")].find((element) =>
-    element.dataset.action === saved.action && element.dataset.id === saved.id &&
-    element.dataset.size === saved.size && element.getAttribute("aria-label") === saved.label);
+      element.dataset.action === saved.action && element.dataset.id === saved.id &&
+      element.dataset.size === saved.size && element.getAttribute("aria-label") === saved.label);
   if (target && !target.disabled) {
     target.focus({ preventScroll: true });
     return true;
@@ -85,7 +88,9 @@ function render({ preserveFocus = false } = {}) {
   const focus = preserveFocus ? rememberFocus() : null;
   clearMotion();
   const expanded = [...main.querySelectorAll(".inventory-item[open]")].map((item) => item.id);
-  const result = page(new URL(window.location.href), store.getState(), ui);
+  const result = store.isReady()
+      ? page(new URL(window.location.href), store.getState(), { ...ui, admin: store.getAdmin() })
+      : { title: "Connecting", html: `<section class="shell empty-state" aria-busy="${!store.getWarning()}"><span class="eyebrow">Daayra by TanyaK</span><h1>Connecting to your store.</h1><p>${esc(store.getWarning() || "Loading products and your saved bag from the local backend...")}</p><button class="button outline" data-action="refresh-data">Retry connection</button></section>` };
   main.innerHTML = result.html;
   document.title = `${result.title} | ${BRAND} Demo`;
   syncNavigation();
@@ -98,7 +103,7 @@ function render({ preserveFocus = false } = {}) {
   document.querySelector(".bag-trigger").setAttribute("aria-label", `Open your bag with ${count} ${count === 1 ? "piece" : "pieces"}`);
   const warning = document.getElementById("storage-warning");
   warning.hidden = !store.getWarning();
-  warning.innerHTML = store.getWarning() ? `${esc(store.getWarning())} <button class="text-link" data-action="reset">Reset demo</button>` : "";
+  warning.innerHTML = store.getWarning() ? `${esc(store.getWarning())} <button class="text-link" data-action="refresh-data">Reconnect / refresh</button>` : "";
   if (dialog.open && ui.dialogKind === "bag") dialog.innerHTML = bagDialog(store.getState());
   restoreFocus(focus);
 }
@@ -169,7 +174,7 @@ function openQuickAdd(id) {
   const product = currentProduct(id);
   if (!Object.values(product.stock).some((quantity) => quantity > 0)) return openStockAlert(id);
   openDialog("quick-add", `<div class="quick-product"><div class="quick-product-art" style="--product-bg:${product.background}">${garmentArt(product)}</div><div><h3>${esc(product.name)}</h3><p>${money(product.priceMinor)} / ${esc(product.colorName)}</p><a data-link class="text-link" href="/products/${product.slug}">See the little details ${icon("arrow")}</a></div></div>
-    <form data-form="add-product"><input type="hidden" name="productId" value="${product.id}"><input type="hidden" name="quantity" value="1"><div class="option-label"><span>Find your size</span>${product.collection !== "scarves" ? '<button type="button" class="text-link" data-action="size-guide">Size guide</button>' : ""}</div>${sizeOptions(product)}<p class="size-feedback" data-size-feedback>Choose an available size to add this piece.</p><button class="button wide" style="margin-top:18px">Add to your bag ${icon("plus")}</button><p class="summary-note">Browser-local demo. Nothing will be charged.</p><p class="error-text" data-error role="alert" tabindex="-1"></p></form>`, "A closer look");
+    <form data-form="add-product"><input type="hidden" name="productId" value="${product.id}"><input type="hidden" name="quantity" value="1"><div class="option-label"><span>Find your size</span>${product.collection !== "scarves" ? '<button type="button" class="text-link" data-action="size-guide">Size guide</button>' : ""}</div>${sizeOptions(product)}<p class="size-feedback" data-size-feedback>Choose an available size to add this piece.</p><button class="button wide" style="margin-top:18px">Add to your bag ${icon("plus")}</button><p class="summary-note">Saved to your server session. Nothing will be charged.</p><p class="error-text" data-error role="alert" tabindex="-1"></p></form>`, "A closer look");
 }
 
 function openStockAlert(id) {
@@ -262,10 +267,11 @@ function flushPointerMotion() {
   surface.style.setProperty("--shift-y", `${pose.shiftY.toFixed(2)}px`);
 }
 
-function handleAction(button) {
+async function handleAction(button) {
   const { action, id } = button.dataset;
   switch (action) {
     case "bag":
+      if (!store.isReady()) throw new DemoError("Connect to the backend before opening your saved bag.");
       openDialog("bag", bagDialog(store.getState()));
       break;
     case "close-dialog":
@@ -307,34 +313,57 @@ function handleAction(button) {
       break;
     }
     case "cart-quantity":
-      store.dispatch({ type: "cart/set", productId: id, size: button.dataset.size, quantity: Number(button.dataset.quantity) });
+      await store.dispatch({ type: "cart/set", productId: id, size: button.dataset.size, quantity: Number(button.dataset.quantity) });
       break;
     case "remove-item":
-      store.dispatch({ type: "cart/remove", productId: id, size: button.dataset.size });
+      await store.dispatch({ type: "cart/remove", productId: id, size: button.dataset.size });
       break;
     case "fulfill-order":
-      store.dispatch({ type: "orders/fulfill", id, status: button.dataset.status });
+      await store.dispatch({ type: "orders/fulfill", id, status: button.dataset.status });
       notify(`Demo order marked ${button.dataset.status.toLowerCase()}. Nothing is shipped or emailed.`);
       break;
     case "refund-order":
       if (window.confirm("Simulate a refund for this demo order? No money moves, and stock is not automatically restored.")) {
-        store.dispatch({ type: "orders/refund", id });
+        await store.dispatch({ type: "orders/refund", id });
         notify("Demo order marked refunded. No money moved. Inventory was not restocked.");
       }
       break;
     case "reset":
-      if (window.confirm(`Reset your sample bag, orders, prices, and inventory? This removes only ${BRAND} demo data from this browser.`)) {
+      if (!store.getAdmin().authenticated) {
+        navigate("/admin");
+        notify("Sign in as an administrator to reset shared demo data.");
+        break;
+      }
+      if (window.confirm(`Reset ALL shared demo carts, orders, prices, and inventory for ${BRAND}? This cannot be undone. Your admin account will be kept.`)) {
         closeDialog({ restore: false });
-        store.reset();
+        await store.reset();
         if (new URL(window.location.href).searchParams.has("order")) navigate("/collections");
         notify("A fresh little start. All sample data has been reset.");
       }
       break;
+    case "refresh-data":
+      await store.refresh();
+      main.focus({ preventScroll: true });
+      notify("Prices, inventory, and your bag are up to date.");
+      break;
+    case "admin-logout":
+      await store.logout();
+      main.focus({ preventScroll: true });
+      notify("Signed out of the protected admin area.");
+      break;
+    case "toggle-password": {
+      const input = button.form.elements.password;
+      const reveal = input.type === "password";
+      input.type = reveal ? "text" : "password";
+      button.textContent = reveal ? "Hide password" : "Show password";
+      button.setAttribute("aria-pressed", String(reveal));
+      break;
+    }
     default: throw new DemoError("This demo action is not available.");
   }
 }
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const anchor = event.target.closest("a[data-link]");
   if (anchor && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !anchor.target) {
     event.preventDefault();
@@ -344,17 +373,27 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-action]");
   if (button && !button.disabled) {
     event.preventDefault();
-    try { handleAction(button); } catch (error) { showError(error, button.closest("form")); }
+    button.disabled = true;
+    try { await handleAction(button); } catch (error) { showError(error, button.closest("form")); }
+    finally { if (button.isConnected) button.disabled = false; }
   }
 });
 
-document.addEventListener("submit", (event) => {
+document.addEventListener("submit", async (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement) || !form.dataset.form) return;
   event.preventDefault();
   const errorOutput = form.querySelector("[data-error]");
   if (errorOutput) errorOutput.textContent = "";
   const data = new FormData(form);
+  const lockedControls = ["add-product", "checkout", "inventory", "admin-login"].includes(form.dataset.form)
+      ? [...form.querySelectorAll("input, select, textarea, button")].map((element) => [element, element.disabled])
+      : [];
+  lockedControls.forEach(([element]) => { element.disabled = true; });
+  const submitter = event.submitter;
+  const originalLabel = submitter?.innerHTML;
+  if (submitter) { submitter.disabled = true; submitter.textContent = "Please wait..."; }
+  form.setAttribute("aria-busy", "true");
   try {
     switch (form.dataset.form) {
       case "search":
@@ -371,16 +410,14 @@ document.addEventListener("submit", (event) => {
           if (String(data.get("accessory")) !== product.accessory) throw new DemoError("Choose a valid matching accessory.");
           items.push({ productId: product.accessory, size: "One size", quantity: 1 });
         }
-        store.dispatch({ type: "cart/add-many", items });
+        await store.dispatch({ type: "cart/add-many", items });
         openDialog("bag", bagDialog(store.getState()));
         break;
       }
       case "checkout": {
-        const id = `DEMO-${crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()}`;
-        const order = store.dispatch({
-          type: "orders/place", id,
+        const order = await store.dispatch({
+          type: "orders/place",
           outcome: String(data.get("outcome")),
-          createdAt: new Date().toISOString(),
         });
         navigate(`/checkout?order=${order.id}`, { replace: true });
         break;
@@ -393,10 +430,16 @@ document.addEventListener("submit", (event) => {
         const [dollars, cents = ""] = text.split(".");
         const priceMinor = Number(dollars) * 100 + Number(cents.padEnd(2, "0"));
         const stock = Object.fromEntries(Object.keys(product.stock).map((size) => [size, Number(data.get(`stock-${size}`))]));
-        store.dispatch({ type: "catalog/update", productId, priceMinor, stock });
-        notify(`${product.name} updated in this browser's sample store.`);
+        await store.dispatch({ type: "catalog/update", productId, priceMinor, stock });
+        notify(`${product.name} saved to the shared store database.`);
+        document.getElementById(`inventory-${productId}`)?.querySelector('button')?.focus({ preventScroll: true });
         break;
       }
+      case "admin-login":
+        await store.login(String(data.get("username")), String(data.get("password")));
+        main.focus({ preventScroll: true });
+        notify("Signed in. Your admin changes are now saved on the server.");
+        break;
       case "newsletter":
         form.reset();
         notify("Newsletter preview complete. Your email was not saved, and no subscription was created.");
@@ -409,6 +452,11 @@ document.addEventListener("submit", (event) => {
       default: throw new DemoError("This demo form is not available.");
     }
   } catch (error) { showError(error, form); }
+  finally {
+    form.removeAttribute("aria-busy");
+    lockedControls.forEach(([element, disabled]) => { if (element.isConnected) element.disabled = disabled; });
+    if (submitter?.isConnected) { submitter.disabled = false; submitter.innerHTML = originalLabel; }
+  }
 });
 
 document.addEventListener("change", (event) => {
@@ -504,12 +552,14 @@ window.addEventListener("popstate", () => {
   ui.galleryIndex = 0;
   render();
 });
-window.addEventListener("storage", (event) => {
-  if (event.key === STORAGE_KEY || event.key === null) {
-    store.refresh();
-    notify("This browser's demo data was updated in another tab.");
+window.addEventListener("focus", () => {
+  if (store.isReady() && !store.isBusy() && !document.querySelector("form:focus-within")) {
+    store.refresh().catch((error) => showError(error));
   }
+});
+window.addEventListener("online", () => {
+  if (!store.isBusy()) store.refresh().catch((error) => showError(error));
 });
 store.subscribe(() => render({ preserveFocus: true }));
 render();
-
+store.refresh().catch((error) => showError(error));

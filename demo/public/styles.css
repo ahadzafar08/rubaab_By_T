@@ -136,6 +136,22 @@ a.wordmark { position: relative; isolation: isolate; display: inline-flex; flex-
 .bag-trigger:is(:hover, :focus-visible) .bag-count { transform: scale(1.1); }
 .mobile-menu-trigger { display: none; }
 .storage-warning { padding: 16px var(--pad); background: var(--accent-wash); color: var(--rani); }
+.connection-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 5px var(--pad); background: var(--mist); font-size: var(--text-xs); }
+.connection-bar .text-link { min-height: 36px; font-size: var(--text-xs); }
+#connection-status { display: inline-flex; align-items: center; gap: 9px; }
+#connection-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--rani); }
+#connection-status[data-busy="true"]::before { animation: request-pulse .8s ease-in-out infinite alternate; }
+@keyframes request-pulse { to { opacity: .25; transform: scale(.7); } }
+.admin-toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; max-width: 400px; }
+.admin-toolbar .text-link { font-size: var(--text-xs); }
+.password-toggle { margin-top: 14px; }
+.order-history-list { display: grid; gap: 18px; padding-bottom: var(--gap); }
+.order-history-card { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+.order-history-card.panel + .panel { margin-top: 0; }
+.order-history-card h2 { font: 500 var(--text-lg)/1.4 var(--body); margin: 12px 0; overflow-wrap: anywhere; }
+.order-history-card > div:last-child { display: grid; justify-items: start; gap: 15px; }
+form[aria-busy="true"] { cursor: progress; }
+form[aria-busy="true"] input, form[aria-busy="true"] select { opacity: .7; }
 
 .hero { display: grid; grid-template-columns: .95fr 1.2fr; min-height: 680px; position: relative; overflow: hidden; }
 .hero-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 48px 0 72px; z-index: 2; }
@@ -777,4 +793,3 @@ dialog.modal { width: min(610px, calc(100% - 30px)); max-height: calc(100dvh - 5
     .stage-world { animation: none; }
     .collection-tile::after { display: none; }
 }
-
